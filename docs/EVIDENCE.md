@@ -27,3 +27,17 @@
    Duration  2.29s (tests 82%, import 16%, transform 2%)
 
 ```
+
+## Frontend integration evidence
+
+Frontend repository: https://github.com/JCEE-git/Jcee_Nsengiyumva_ParkFlow_Day1 (branch `main`).
+The frontend was connected to this API (`VITE_API_URL=http://localhost:5000/api`) and tested in the browser:
+
+* Login as `jcee@parkflow.rw` -> `POST /api/auth/login`, token sent on every request.
+* Dashboard and slots loaded from `GET /api/facilities/1/slots` and `GET /api/sessions`.
+* Vehicle entry for `RAA 100 A` in slot A02 -> `POST /api/sessions` created ticket `PF-1050` and marked the slot OCCUPIED (screenshot `Screenshots/integration-entry-ticket.png`).
+* Record exit -> `POST /api/sessions/:id/checkout` then `POST /api/sessions/:id/payments` (simulated Mobile Money). Session `PF-1050` became COMPLETED and slot A02 became AVAILABLE (screenshot `Screenshots/integration-exit-payment.png`).
+* `GET /api/audit-logs` shows `VEHICLE_ENTRY`, `CHECKOUT` and `PAYMENT_SUCCESS` for user Jcee.
+* CORS preflight from `http://localhost:5173` returns 204.
+
+Screenshots: `Screenshots/integration-dashboard.png`, `Screenshots/integration-entry-ticket.png`, `Screenshots/integration-sessions.png`, `Screenshots/integration-exit-payment.png`.

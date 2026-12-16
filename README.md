@@ -75,4 +75,6 @@ JWT (HS256, 8 h) and bcrypt password hashing; Helmet headers; CORS allow-list fr
 
 ## Frontend integration
 
-Set the frontend's `VITE_API_URL` to this API (for example `http://localhost:5000/api`). The frontend signs in with `POST /auth/login`, sends the token in the `Authorization` header and uses the endpoints in `docs/API.md`.
+The ParkFlow frontend repository is https://github.com/JCEE-git/Jcee_Nsengiyumva_ParkFlow_Day1 (branch `main`). Set its `VITE_API_URL` to this API (for example `http://localhost:5000/api`). The frontend signs in with `POST /auth/login`, sends the token in the `Authorization` header, registers vehicle entries with `POST /sessions`, and records exits with `POST /sessions/:id/checkout` plus `POST /sessions/:id/payments` (cash for Cashier/Manager/Owner, simulated Mobile Money for Attendant). See `docs/EVIDENCE.md` and `docs/Screenshots/integration-*.png` for tested integration evidence.
+
+Work is on branch `day2-backend`. Use `CORS_ORIGINS` to allow the frontend origin in production.

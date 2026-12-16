@@ -2,7 +2,7 @@
 
 REST API for the ParkFlow parking management platform: authentication with roles, facilities and slots, vehicle entry, checkout and (simulated) payments, dashboard, reports and audit logs.
 
-Stack: Node.js 20+ (tested on 22), Express, SQLite (better-sqlite3), JWT, bcrypt, Zod, Helmet, Vitest.
+Stack: Node.js 22.13+ (including 24), Express, SQLite (built into Node, no native install), JWT, bcrypt, Zod, Helmet, Vitest.
 
 ## Quick start
 
@@ -17,7 +17,7 @@ Other scripts: `npm start`, `npm run db:reset`, `npm run lint`, `npm test`.
 
 ## Database choice
 
-SQLite was chosen because it is a real relational database with foreign keys, CHECK constraints, partial unique indexes and ACID transactions, and it needs no separate server, so the project installs and runs with one command. Those features are what the business rules need (one active session per vehicle or slot, one successful payment per session, atomic entry and payment). The data access layer is isolated in `src/services`, so moving to PostgreSQL or MySQL would mean changing SQL dialect details, not the API.
+SQLite (Node's built-in `node:sqlite` module, so `npm install` needs no compiler or Python) was chosen because it is a real relational database with foreign keys, CHECK constraints, partial unique indexes and ACID transactions, and it needs no separate server, so the project installs and runs with one command. Those features are what the business rules need (one active session per vehicle or slot, one successful payment per session, atomic entry and payment). The data access layer is isolated in `src/services`, so moving to PostgreSQL or MySQL would mean changing SQL dialect details, not the API.
 
 Setup files: `src/db/schema.sql` (tables, constraints, indexes), `src/db/seed.js` (sample data), `src/db/setup.js` (`npm run db:setup`, `--reset` to rebuild). Inspect the file with DB Browser for SQLite.
 

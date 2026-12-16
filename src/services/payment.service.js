@@ -11,12 +11,12 @@ const rand = () => crypto.randomBytes(3).toString('hex').toUpperCase();
 // Simulated Mobile Money: phone ending 0000 fails, ending 1111 stays pending, anything else succeeds.
 const simulateMobileMoney = (phone) => (phone.endsWith('0000') ? 'FAILED' : phone.endsWith('1111') ? 'PENDING' : 'SUCCESS');
 
-function completeSession(db, session) {
-  const exit = session.checkout_time ?? session.checkoutTime;
-  if (db.prepare("UPDATE parking_sessions SET status = 'COMPLETED', exit_time = ? WHERE id = ? AND status = 'ACTIVE'").run(exit, session.id).changes !== 1) {
+// Completes the session and releases its slot. Always called inside a transaction together with the payment update.
+function completeSession(db, sessionId, slotId, exitTime) {
+  if (db.prepare("UPDATE parking_sessions SET status = 'COMPLETED', exit_time = ? WHERE id = ? AND status = 'ACTIVE'").run(exitTime, sessionId).changes !== 1) {
     throw new AppError(409, 'SESSION_NOT_ACTIVE', 'This session is already completed.');
   }
-  db.prepare("UPDATE slots SET status = 'AVAILABLE' WHERE id = ?").run(session.slot_id ?? session.slotId);
+  db.prepare("UPDATE slots SET status = 'AVAILABLE' WHERE id = ?").run(slotId);
 }
 
 function loadPayment(user, id) {
@@ -41,7 +41,7 @@ export function createPayment(user, sessionId, { method, amount, payerPhone }, i
     const reference = `${method === 'CASH' ? 'CSH' : 'MM'}-${s.ticketNo}-${rand()}`;
     const id = db.prepare('INSERT INTO payments(session_id,amount,method,reference,status,payer_phone,processed_by) VALUES (?,?,?,?,?,?,?)')
       .run(sessionId, amount, method, reference, status, payerPhone ?? null, user.id).lastInsertRowid;
-    if (status === 'SUCCESS') completeSession(db, s);
+    if (status === 'SUCCESS') completeSession(db, s.id, s.slotId, s.checkoutTime);
     audit({ userId: user.id, action: `PAYMENT_${status}`, entity: 'payment', entityId: id, details: { ticket: s.ticketNo, method, amount, reference }, ip });
     return id;
   })();
@@ -54,7 +54,7 @@ export function confirmPayment(user, id, ip) {
     const p = loadPayment(user, id);
     if (p.status !== 'PENDING') throw new AppError(409, 'PAYMENT_NOT_PENDING', `Only PENDING payments can be confirmed (this one is ${p.status}).`);
     db.prepare("UPDATE payments SET status = 'SUCCESS', processed_by = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ?").run(user.id, id);
-    completeSession(db, p);
+    completeSession(db, p.session_id, p.slot_id, p.checkout_time);
     audit({ userId: user.id, action: 'PAYMENT_CONFIRMED', entity: 'payment', entityId: id, details: { reference: p.reference }, ip });
   })();
   return shape(loadPayment(user, id));

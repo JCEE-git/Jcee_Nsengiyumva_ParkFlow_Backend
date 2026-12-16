@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import config from '../config/env.js';
 import { asyncHandler as h, ok } from '../utils/AppError.js';
 import { authenticate, authorize } from '../middleware/auth.js';

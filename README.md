@@ -69,6 +69,12 @@ JWT (HS256, 8 h) and bcrypt password hashing; Helmet headers; CORS allow-list fr
 
 ## Deployment
 
+Live backend (Render): https://parkflow-backend-tfe2.onrender.com
+
+Health check: https://parkflow-backend-tfe2.onrender.com/api/health
+
+Live frontend (Netlify): https://jcee-nsengiyumva-parkflow-day1.netlify.app
+
 1. Push to GitHub and create a Web Service on Render (or Railway) from the repository: build `npm install`, start `npm start`.
 2. Set environment variables: `NODE_ENV=production`, `JWT_SECRET` (long random string), `CORS_ORIGINS` (your frontend URL), `AUTO_SEED=true` for the first deploy so demo data is created, `DB_PATH` and `UPLOAD_DIR` on a persistent disk if your host offers one (free tiers reset local files on redeploy).
 3. Check `GET /api/health`.
@@ -78,9 +84,9 @@ JWT (HS256, 8 h) and bcrypt password hashing; Helmet headers; CORS allow-list fr
 `render.yaml` in the repository root defines the web service on branch `day2-backend` (free plan, Node 22.13.1, health check `/api/health`, generated `JWT_SECRET`, `AUTO_SEED=true`).
 
 1. In Render: **New > Blueprint**, select this repository and branch `day2-backend`.
-2. When Render asks for `CORS_ORIGINS`, enter the Netlify frontend URL, for example `https://your-site.netlify.app`.
-3. After deploy, open `https://<service>.onrender.com/api/health` and confirm `database: up`.
-4. Set the frontend `VITE_API_URL` to `https://<service>.onrender.com/api`.
+2. When Render asks for `CORS_ORIGINS`, enter the Netlify frontend URL: `https://jcee-nsengiyumva-parkflow-day1.netlify.app`.
+3. After deploy, open `https://parkflow-backend-tfe2.onrender.com/api/health` and confirm `database: up`.
+4. Set the frontend `VITE_API_URL` to `https://parkflow-backend-tfe2.onrender.com/api`.
 
 Note: the free plan has no persistent disk, so the SQLite file resets on redeploy or restart. `AUTO_SEED=true` recreates the schema and demo data on start.
 

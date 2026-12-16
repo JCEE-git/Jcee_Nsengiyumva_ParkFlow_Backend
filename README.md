@@ -73,6 +73,17 @@ JWT (HS256, 8 h) and bcrypt password hashing; Helmet headers; CORS allow-list fr
 2. Set environment variables: `NODE_ENV=production`, `JWT_SECRET` (long random string), `CORS_ORIGINS` (your frontend URL), `AUTO_SEED=true` for the first deploy so demo data is created, `DB_PATH` and `UPLOAD_DIR` on a persistent disk if your host offers one (free tiers reset local files on redeploy).
 3. Check `GET /api/health`.
 
+### Render blueprint
+
+`render.yaml` in the repository root defines the web service on branch `day2-backend` (free plan, Node 22.13.1, health check `/api/health`, generated `JWT_SECRET`, `AUTO_SEED=true`).
+
+1. In Render: **New > Blueprint**, select this repository and branch `day2-backend`.
+2. When Render asks for `CORS_ORIGINS`, enter the Netlify frontend URL, for example `https://your-site.netlify.app`.
+3. After deploy, open `https://<service>.onrender.com/api/health` and confirm `database: up`.
+4. Set the frontend `VITE_API_URL` to `https://<service>.onrender.com/api`.
+
+Note: the free plan has no persistent disk, so the SQLite file resets on redeploy or restart. `AUTO_SEED=true` recreates the schema and demo data on start.
+
 ## Frontend integration
 
 The ParkFlow frontend repository is https://github.com/JCEE-git/Jcee_Nsengiyumva_ParkFlow_Day1 (branch `main`). Set its `VITE_API_URL` to this API (for example `http://localhost:5000/api`). The frontend signs in with `POST /auth/login`, sends the token in the `Authorization` header, registers vehicle entries with `POST /sessions`, and records exits with `POST /sessions/:id/checkout` plus `POST /sessions/:id/payments` (cash for Cashier/Manager/Owner, simulated Mobile Money for Attendant). See `docs/EVIDENCE.md` and `docs/Screenshots/integration-*.png` for tested integration evidence.
